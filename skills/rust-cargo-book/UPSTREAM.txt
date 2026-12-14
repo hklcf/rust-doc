@@ -1,4 +1,4 @@
 repo: https://github.com/rust-lang/cargo.git
 path: doc/book/src
-commit: 28e754670fb2e4a5f51d77c262e480e9e2b6303e
-synced: 2026-12-07 12:28 UTC
+commit: 125b9bb2500a11f61da87c052e49178898574e8e
+synced: 2026-12-14 18:17 UTC

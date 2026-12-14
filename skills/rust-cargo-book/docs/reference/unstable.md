@@ -101,6 +101,7 @@ Each new feature described below should explain how to use it.
     * [fine-grain-locking](#fine-grain-locking) --- Use fine grain locking instead of locking the entire build cache
     * [json-target-spec](#json-target-spec) --- Allows the use of `.json` custom target specs.
     * [hint-msrv](#hint-msrv) --- Allows Cargo to set `-Zhint-msrv`
+    * [shared-object-storage](#shared-object-storage) --- Deduplicates build artifacts between workspaces
 * rustdoc
     * [rustdoc-map](#rustdoc-map) --- Provides mappings for documentation to link to external sites like [docs.rs](https://docs.rs/).
     * [scrape-examples](#scrape-examples) --- Shows examples within documentation.
@@ -167,8 +168,10 @@ Cargo _or_ Rust features can be used.
 * Tracking Issue: [#17821](https://github.com/rust-lang/cargo/issues/17821)
 * RFC: [#4016](https://rust-lang.github.io/rfcs/4016-registry-crate-unavailability.html)
 
-The `version-availability` feature prepares for resolver changes that consider versions'
-`availability` field. It currently has no effect.
+The `-Z version-availability` flag considers the `availability` field for index entries.
+Any value for this field besides `available` or unset will be treated as unavailable.
+Unavailable versions are skipped during resolution. Resolution fails if no available
+version satisfies the requirement, or an unavailable version is pinned in a `Cargo.lock`.
 
 ### Added to Registry Index
 
@@ -1539,6 +1542,7 @@ Valid operations are the following:
 * `shallow-index` - perform a shallow clone of the index.
 * `shallow-deps` - perform a shallow clone of git dependencies.
 * `checkout` - check out git dependencies with the `git` CLI
+* `resolve-ref` - resolve git references (branches, tags, revs) with the `git` CLI
 
 **Details on shallow clones**
 
@@ -2059,6 +2063,24 @@ option:
 [unstable]
 hint-msrv = true
 ```
+
+## shared-object-storage
+* Tracking Issue: [rust-lang/cargo#17453](https://github.com/rust-lang/cargo/issues/17453)
+
+Enables Cargo to automatically deduplicate files across build units and workspaces by hardlink/[reflinking](https://btrfs.readthedocs.io/en/latest/Reflink.html)
+against a shared content addressable object storage located in `~/.cargo/storage`.
+
+You can set this via your global `~/.cargo/config.toml`, and nightly Cargo will
+automatically use it, while stable Cargo will silently ignore the unstable
+option:
+
+```toml
+[unstable]
+shared-object-storage = true
+```
+
+Note that some configuration options can improve or degrade the storage reduction rate.
+A notable example of this [`profile.trim-paths`](profiles.md#trim-paths) which helps by reducing the number of absolute paths in compiler outputs making more deduplication possible.
 
 ## builtin-dependencies
 * Tracking Issue: [rust-lang/cargo#16960](https://github.com/rust-lang/cargo/issues/16960)
