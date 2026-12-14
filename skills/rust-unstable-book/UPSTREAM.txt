@@ -1,4 +1,4 @@
 repo: https://github.com/rust-lang/rust.git
 path: src/doc/unstable-book/src
-commit: 21897b5b2ff61bac31c22895fdbea9b238ef36e9
-synced: 2026-12-07 12:28 UTC
+commit: f25449cec7c301a1bebd93f6acd67df777e9483f
+synced: 2026-12-14 18:17 UTC
