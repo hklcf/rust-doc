@@ -1,4 +1,4 @@
 repo: https://github.com/rust-cli/book.git
 path: src
 commit: 3b4a5c93bffc6217a7fded46a808badb3f0e875d
-synced: 2026-12-14 18:17 UTC
+synced: 2026-12-21 09:57 UTC

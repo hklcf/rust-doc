@@ -1,4 +1,4 @@
 repo: https://github.com/rust-lang/book.git
 path: src, listings
 commit: c976903459e37407cfa6964530ea3469957b3549
-synced: 2026-12-14 18:17 UTC
+synced: 2026-12-21 09:57 UTC
