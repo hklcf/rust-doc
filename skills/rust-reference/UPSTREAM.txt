@@ -1,4 +1,4 @@
 repo: https://github.com/rust-lang/reference.git
 path: src
 commit: e88e83147c199adbf35ebf3619278fb20d310037
-synced: 2026-12-21 09:57 UTC
+synced: 2026-12-28 10:41 UTC

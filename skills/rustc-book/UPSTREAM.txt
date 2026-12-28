@@ -1,4 +1,4 @@
 repo: https://github.com/rust-lang/rust.git
 path: src/doc/rustc/src
-commit: 361f5fbf3dfb9e552d9871f22b6633d0bdbcde50
-synced: 2026-12-21 09:57 UTC
+commit: 78d83d0e10c4c51ac7ece97f9594c9570d2f5113
+synced: 2026-12-28 10:41 UTC
