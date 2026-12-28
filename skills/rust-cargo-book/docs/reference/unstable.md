@@ -92,7 +92,7 @@ Each new feature described below should explain how to use it.
     * [checksum-freshness](#checksum-freshness) --- When passed, the decision as to whether a crate needs to be rebuilt is made using file checksums instead of the file mtime.
     * [panic-abort-tests](#panic-abort-tests) --- Allows running tests with the "abort" panic strategy.
     * [host-config](#host-config) --- Allows setting `[target]`-like configuration settings for host build targets.
-    * [embed-metadata](#embed-metadata) --- If set to `no`, cargo will pass `-Zembed-metadata=no` to the compiler, which avoid embedding metadata into rlib and dylib artifacts, to save disk space.
+    * [embed-metadata](#embed-metadata) --- If set to `no`, cargo will pass `-Cembed-metadata=no` to the compiler for dylib artifacts, to save disk space.
     * [target-applies-to-host](#target-applies-to-host) --- Alters whether certain flags will be passed to host build targets.
     * [gc](#gc) --- Global cache garbage collection.
     * [open-namespaces](#open-namespaces) --- Allow multiple packages to participate in the same API namespace
@@ -1543,6 +1543,7 @@ Valid operations are the following:
 * `shallow-deps` - perform a shallow clone of git dependencies.
 * `checkout` - check out git dependencies with the `git` CLI
 * `resolve-ref` - resolve git references (branches, tags, revs) with the `git` CLI
+* `vcs-detection` - detect existing git repositories with the `git` CLI
 
 **Details on shallow clones**
 
@@ -1696,6 +1697,7 @@ Deletion of cache contents can be performed by passing one of the cache options:
 - `--max-crate-size=SIZE` --- Deletes the oldest crate cache files until the cache is under the given size.
 - `--max-git-size=SIZE` --- Deletes the oldest git dependency caches until the cache is under the given size.
 - `--max-download-size=SIZE` --- Deletes the oldest downloaded cache data until the cache is under the given size.
+- `--max-build-age=DURATION` --- Deletes target and build directories that have not been used since the given age.
 
 A DURATION is specified in the form "N seconds/minutes/days/weeks/months" where N is an integer.
 
@@ -1705,6 +1707,7 @@ A SIZE is specified in the form "N *suffix*" where *suffix* is B, kB, MB, GB, ki
 cargo clean gc -Zgc
 cargo clean gc -Zgc --max-download-age=1week
 cargo clean gc -Zgc --max-git-size=0 --max-download-size=100MB
+cargo clean gc -Zgc --max-build-age=7days
 ```
 
 ## open-namespaces
@@ -1912,17 +1915,18 @@ whether documentations are required to re-generate. This can be combined with
 * Original Pull Request: [#15378](https://github.com/rust-lang/cargo/pull/15378)
 * Tracking Issue: [#15495](https://github.com/rust-lang/cargo/issues/15495)
 
-The default behavior of Rust is to embed crate metadata into `rlib` and `dylib` artifacts.
-Since Cargo also passes `--emit=metadata` to these intermediate artifacts to enable pipelined
-compilation, this means that a lot of metadata ends up being duplicated on disk, which wastes
-disk space in the target directory.
+Since Rust 1.103.0,
+Cargo passes `-Cembed-metadata=no` to the compiler by default,
+except dylibs.
 
-If you pass `-Zembed-metadata=no` to Cago, it will then pass the `-Zembed-metadata=no` flag to the compiler, which instructs it not to embed metadata within rlib and dylib artifacts. In this case, the metadata will only
-be stored in `.rmeta` files.
+If you pass `-Zembed-metadata=no` to Cargo,
+it will also pass `-Cembed-metadata=no` for dylib artifacts:
 
 ```console
 cargo +nightly -Zembed-metadata=no build
 ```
+
+This is already the default when both Cargo and rustc are nightly.
 
 > Note that this flag is planned to be removed in the future, as the `no` behavior should become the default.
 
@@ -2512,5 +2516,5 @@ for more information.
 
 ## mem-stats
 
-Reporting peak memory usage in `--timings` HTML output was stabilized in Rust 1.103.
+Reporting peak memory usage in `--timings` HTML output was stabilized in Rust 1.102.
 See [the timings doc](timings.md#reading-the-graphs) for more information.
